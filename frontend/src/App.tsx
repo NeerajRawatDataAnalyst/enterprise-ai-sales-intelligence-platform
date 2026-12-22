@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { Fragment, lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Icon } from "./components/icons";
 import { Page, Problem } from "./components/ui";
 import { words } from "./format";
 import Login from "./pages/Login";
@@ -16,6 +17,7 @@ const AREAS = [
   { path: "/pipeline", title: "Pipeline monitoring", perm: "pipeline:view", page: lazy(() => import("./pages/Pipeline")) },
   { path: "/admin", title: "Administration", perm: "admin:manage", page: lazy(() => import("./pages/Admin")) },
 ];
+const GROUPS: [string, string[]][] = [["Dashboards", ["/executive", "/sales", "/accounts", "/products"]], ["Assistant", ["/assistant"]], ["Operations", ["/upload", "/pipeline", "/admin"]]];
 const DASHBOARDS = new Set(["/executive", "/sales", "/accounts", "/products"]);
 
 /** Hides what the API would refuse. Convenience only: the API and the data layer enforce every permission. */
@@ -37,7 +39,7 @@ function Shell({ me }: { me: Me }) {
         <div className="brand"><img src="/icon.svg" alt="" width="32" /><span>Sales Intelligence<small>Global Retail Distribution</small></span>
           <button className="menu" aria-expanded={open} onClick={() => setOpen(!open)}>Menu</button></div>
         <nav aria-label="Main">
-          {mine.map((a) => <NavLink key={a.path} to={{ pathname: a.path, search: DASHBOARDS.has(a.path) && DASHBOARDS.has(pathname) ? search : "" }} onClick={() => setOpen(false)}>{a.title}</NavLink>)}
+          {GROUPS.map(([group, paths]) => [group, mine.filter((a) => paths.includes(a.path))] as const).filter(([, items]) => items.length).map(([group, items]) => <Fragment key={group}><h3>{group}</h3>{items.map((a) => <NavLink key={a.path} to={{ pathname: a.path, search: DASHBOARDS.has(a.path) && DASHBOARDS.has(pathname) ? search : "" }} onClick={() => setOpen(false)}><Icon name={a.path} />{a.title}</NavLink>)}</Fragment>)}
         </nav>
         <div className="profile"><b>{me.name}</b><small>{me.email}</small><small>{words(me.role)} · {me.markets ? me.markets.join(", ") : "All markets"}</small>
           <button onClick={() => void signOut().finally(() => navigate("/login"))}>Sign out</button></div>

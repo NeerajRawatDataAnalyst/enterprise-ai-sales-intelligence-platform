@@ -1,50 +1,155 @@
 # Enterprise AI Sales Intelligence Platform
 
-A sales portal with dashboards, a data pipeline, role-based access and AI agents that answer questions from governed data.
+A sales portal that turns messy sales files into trusted dashboards, and lets people ask questions of the data in plain English.
 
-> **Portfolio project.** The company, Global Retail Distribution Group, is fictional and **all data is synthetic**. It runs locally. The Google Cloud deployment is written as code but **has not been deployed**, and the Claude agents have been tested with a mocked API, not a live model. [What has been tested](docs/testing.md) gives the details.
+[![Checks](https://img.shields.io/github/actions/workflow/status/NeerajRawatDataAnalyst/enterprise-ai-sales-intelligence-platform/deploy.yml?branch=main&label=checks)](https://github.com/NeerajRawatDataAnalyst/enterprise-ai-sales-intelligence-platform/actions)
+![Python](https://img.shields.io/badge/Python-3.12+-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React_19-20232A?logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![BigQuery](https://img.shields.io/badge/BigQuery_SQL-669DF6?logo=googlebigquery&logoColor=white)
+![Claude](https://img.shields.io/badge/Claude_%2B_MCP-D97757?logo=anthropic&logoColor=white)
+![Terraform](https://img.shields.io/badge/Terraform-844FBA?logo=terraform&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
 
-![Executive dashboard](docs/screenshots/executive-dashboard.png)
+![Executive dashboard with revenue, target, accounts and margin](screenshots/dashboard-cover.png)
 
-## The problem
+> **Portfolio project.** The company is fictional and all data is synthetic. The platform runs locally and in containers. The Google Cloud setup is written as code but **has not been deployed**, and the Claude agents have been tested with a mocked API only. See [what is verified](#what-is-verified).
 
-A consumer goods distributor sells through 25 partners in 8 countries. Sales arrive as files in different layouts, with duplicates, missing codes and mixed currencies. Leaders wait for spreadsheets, and nobody sees a pricing error until the month has closed.
+## Summary
 
-## The solution
+**The problem.** A consumer goods distributor sells through 25 partners in 8 countries. Sales arrive in different file layouts, with duplicates, missing codes and mixed currencies. Leaders wait for spreadsheets, and pricing errors surface after the month has closed.
 
-- **One trusted dataset.** A pipeline checks every row, explains each rejection, and builds a star schema.
-- **Dashboards** for company, market, account and product performance.
-- **Three AI agents** for sales questions, weekly reports, and pricing and promotions. Every figure they state is checked against the query results.
-- **Access by role and market**, enforced in the API and again in the data layer.
+**What it does.** The platform checks and loads those files, shows the results in dashboards, and answers questions with AI agents whose figures are checked against the data.
 
-## Technology
+**Who it is for.** Leadership, sales managers, analysts and administrators. Each sees only what their role and markets allow.
 
-| Area | Used |
-|---|---|
-| Data | Python, pandas, BigQuery SQL (DuckDB locally), Cloud Storage |
-| Backend | FastAPI, Google OAuth, role-based access |
-| AI | Claude through the Anthropic API, Model Context Protocol (MCP) |
-| Frontend | React, TypeScript, Vite, Recharts |
-| Cloud | Cloud Run, Terraform, Secret Manager, Docker, GitHub Actions |
-| Reporting | Looker Studio, [setup guide](docs/looker-studio.md) |
+## Key capabilities
+
+- **Dashboards** for company, sales, account and product performance, with shared filters and period comparison.
+- **Data pipeline** that validates every row, records why a row was refused, and never loads a file twice.
+- **Three AI agents** for sales questions, weekly reports, and pricing and promotions.
+- **Access control** by role and market, enforced in the API and again in the data layer.
+- **Cloud deployment as code** for BigQuery, Cloud Run and Cloud Storage, with gradual release and rollback.
 
 ## Architecture
 
 ```mermaid
-flowchart LR
-  files[Sales files] --> pipe[Pipeline<br/>validate, clean, load] --> wh[(Warehouse<br/>star schema and views)]
-  wh --> repo[Governed queries<br/>role, market scope, margin rules]
-  repo --> api[FastAPI] --> portal[React portal]
-  repo --> mcp[MCP tools] --> agents[AI agents] --> api
-  claude[Claude] <--> agents
-  wh --> looker[Looker Studio]
+flowchart TB
+  subgraph FE["Frontend"]
+    ui["React portal<br/>menu and pages by role"]
+    sso["Google Workspace sign-in"]
+  end
+  subgraph BE["API: FastAPI"]
+    auth["Session and<br/>permission checks"] --> svc["Business services"]
+  end
+  subgraph AI["AI layer"]
+    agents["Three agents"] --> tools["Seven read-only<br/>MCP tools"]
+  end
+  subgraph DL["Governed data access"]
+    repo["Fixed queries, market limits,<br/>margin rules, SQL guard"]
+  end
+  subgraph DE["Data engineering"]
+    files["CSV and Excel files"] --> check["Validate"] --> clean["Transform"] --> load["Load"]
+  end
+  local[("DuckDB<br/>local warehouse")]
+  subgraph GCP["Google Cloud: written as code, not deployed"]
+    run["Cloud Run"]
+    bq[("BigQuery")]
+    gcs["Cloud Storage"]
+    sec["IAM and Secret Manager"]
+  end
+  claude["Claude<br/>Anthropic API"]
+  subgraph OPS["DevOps"]
+    gha["GitHub Actions: checks"]
+    docker["Docker images"]
+    tf["Terraform"]
+  end
+
+  ui --> auth
+  sso -.-> auth
+  svc --> repo
+  svc --> agents
+  agents -.-> claude
+  tools --> repo
+  repo --> local
+  load --> local
+  repo -.-> bq
+  load -.-> bq
+  gcs -.-> check
+  gha --> docker
+  docker -.-> run
+  tf -.-> GCP
+
+  classDef built fill:#e6f4ea,stroke:#1e8e3e,color:#0b3d1a
+  classDef planned fill:#fff4e0,stroke:#e08a00,color:#5c3a00,stroke-dasharray:5 4
+  class ui,auth,svc,agents,tools,repo,files,check,clean,load,local,gha,docker built
+  class sso,claude,run,bq,gcs,sec,tf planned
 ```
 
-More in [architecture](docs/architecture.md), [data model](docs/data-model.md) and [security](docs/security.md).
+**Green, solid:** runs today, locally or in CI. **Orange, dashed:** the code is written and tested with mocks, but has never run against the real service.
+
+More detail: [architecture and design decisions](docs/architecture.md) · [data model and KPI definitions](docs/data-model.md)
+
+## Dashboard gallery
+
+Captured from the running application by the browser tests, using synthetic data.
+
+| | |
+|---|---|
+| **Executive**<br/>![Executive dashboard](screenshots/01-executive-overview.png) | **Sales**<br/>![Sales analytics](screenshots/02-sales-analytics.png) |
+| **Accounts**<br/>![Account analytics](screenshots/03-account-analytics.png) | **Products**<br/>![Product analytics](screenshots/04-product-analytics.png) |
+| **AI assistant** (offline mode)<br/>![AI assistant](screenshots/05-ai-assistant.png) | **Pipeline monitoring**<br/>![Pipeline monitoring](screenshots/06-pipeline-monitoring.png) |
+| **Data upload**<br/>![Data upload](screenshots/07-data-upload.png) | **Administration**<br/>![Roles and permissions](screenshots/08-administration.png) |
+
+Also: [sign-in](screenshots/09-sign-in.png), [weekly report](screenshots/10-weekly-report.png) and [phone layout](screenshots/11-mobile.png).
+
+## AI agents and MCP
+
+| Agent | Example question |
+|---|---|
+| Sales Intelligence | Which market declined last quarter? |
+| Automated Reporting | Which accounts need management attention? |
+| Pricing & Promotion | Which products have unusual pricing? |
+
+The agents reach data only through seven read-only tools, served over the Model Context Protocol (MCP).
+
+- **The model never writes SQL** and never holds a database credential.
+- **Tools run with the user's own permissions**, so a cleverly worded question cannot widen access.
+- **Every figure is checked** against the query results. A figure that does not match triggers one correction, then a visible warning.
+- **Each answer lists its sources**, so a reader can open the query and its result.
+
+Without a Claude credential the assistant runs in **offline mode**: keyword rules choose the query and templates word the answer. It is labelled on screen and is not AI.
+
+## Data engineering
+
+```mermaid
+flowchart LR
+  f["80 files<br/>206,013 rows"] --> v{"Valid?"}
+  v -->|"1,050 rows"| r["Refused,<br/>with the reason"]
+  v -->|"803 rows"| d["Duplicates removed"]
+  v -->|"204,160 rows"| s["Star schema"] --> q["9 quality checks"] --> a["Dashboards and agents"]
+```
+
+These are the results of a real local run on 22 December 2026. The generator plants the defects on purpose, and a test confirms that the pipeline finds exactly that many. [Testing](docs/testing.md#data-load-evidence) has the breakdown by reason.
+
+The pipeline reads three sales layouts (CSV and Excel), checks columns, dates, numbers, currencies and codes, and converts to US dollars. Running it again loaded nothing, as intended.
+
+## Security
+
+- Google Workspace sign-in with a domain check, plus a register of approved users.
+- Signed sessions that end at once when a role changes.
+- Four roles, with optional market limits, checked on the server.
+- Fixed, parameterised queries and an SQL guard.
+- An audit log of sign-ins, refusals, questions and tool calls.
+- No secrets in the code or in Terraform state.
+
+This is a design with tests, not a certified or independently reviewed system. [Security](docs/security.md) lists the controls and known limits.
 
 ## Run it locally
 
-You need Python 3.12 or later and Node 22 or later. No cloud account or API key is needed.
+You need Python 3.12+ and Node 22+. No cloud account or API key is needed.
 
 ```powershell
 pip install -r requirements-dev.txt
@@ -72,43 +177,34 @@ npm --prefix frontend ci
 npm --prefix frontend run dev
 ```
 
-Open http://localhost:5173 and choose a demo user. Only one process can use the local database, so stop the API before running the pipeline from a terminal, or start it from the portal.
+Open http://localhost:5173 and choose a demo user. Only one process can use the local database, so stop the API before running the pipeline from a terminal, or start the pipeline from the portal.
 
-With Docker instead: `docker compose up --build`, then http://localhost:8080. CI builds and tests this route; it has not been run on the development machine.
+**With Docker:** `docker compose up --build`, then open http://localhost:8080.
 
-### Turn on Claude
+**With Claude:** run `ant auth login` and set `AI_MODE=claude`, or set `ANTHROPIC_API_KEY`. Settings go in `.env`, copied from [.env.example](.env.example). Usage is billed to your Anthropic account.
 
-Without a credential the assistant runs in **offline mode**: keyword rules and templates, clearly labelled. To use Claude, either run `ant auth login` and set `AI_MODE=claude`, or set `ANTHROPIC_API_KEY`. Copy `.env.example` to `.env` for settings, then restart the API. Usage is billed to your Anthropic account.
+## What is verified
 
-## AI agents
-
-| Agent | Does | Example |
+| Component | Status | Evidence |
 |---|---|---|
-| Sales Intelligence | Revenue, markets, accounts, products, distributors | Which market declined last quarter? |
-| Automated Reporting | Weekly report with variances and commentary, as HTML, Excel or Markdown | Which accounts need management attention? |
-| Pricing & Promotion | Price changes, pricing errors, discounts, promotion results | Which products have unusual pricing? |
+| Local application | **Verified** | All pages, filters, upload and reports pass browser tests |
+| Docker | **Verified in CI** | Both images are built, started together and browser-tested on GitHub Actions |
+| CI checks | **Verified** | Tests, linting, security and secret scans run on every push |
+| MCP server | **Verified locally** | Tool calls in process and over HTTP on localhost |
+| Claude API | **Mocked** | Real SDK, simulated replies. Answer quality is not measured |
+| Google sign-in | **Mocked** | Token checks tested with a local signing key. Needs an OAuth client |
+| BigQuery and Cloud Storage | **Mocked** | Same SQL runs on DuckDB. Needs a Google Cloud project |
+| Terraform | **Mocked** | Validates and plans against a simulated provider |
+| Cloud Run and automatic deployment | **Not run** | Needs a Google Cloud project |
 
-They use seven read-only MCP tools: `get_sales_summary`, `get_market_performance`, `get_account_performance`, `get_product_performance`, `get_pricing_changes`, `get_promotion_analysis` and `query_sales_metrics`. The model never writes SQL and never holds a database credential.
+## Testing
 
-![AI assistant in offline mode](docs/screenshots/ai-assistant.png)
-*The assistant in offline mode, so the wording comes from a template and not from Claude.*
-
-## Screenshots
-
-All taken from the running application by the browser tests.
-
-| | |
+| Suite | Result on 22 December 2026 |
 |---|---|
-| ![Sales analytics](docs/screenshots/sales-analytics.png) Sales analytics | ![Account analytics](docs/screenshots/account-analytics.png) Account analytics |
-| ![Product analytics](docs/screenshots/product-analytics.png) Product analytics | ![Pipeline monitoring](docs/screenshots/pipeline-monitoring.png) Pipeline monitoring |
-| ![Data upload](docs/screenshots/data-upload.png) Data upload | ![Roles](docs/screenshots/administration-roles.png) Administration |
-| ![Weekly report](docs/screenshots/weekly-report.png) Weekly report (offline commentary) | ![Phone](docs/screenshots/mobile-sales.png) On a phone, as a sales manager |
-
-## Security
-
-Google Workspace sign-in with a domain check and a user register, signed sessions that can be revoked, four roles, market limits, parameterised queries, an SQL guard, an audit log, one cloud identity per service, and no stored deployment keys. See [security](docs/security.md), including known limits.
-
-## Tests
+| Python unit and integration tests | 146 passed, 2 live tests skipped |
+| Frontend component tests | 18 passed |
+| Browser tests | 5 passed |
+| Terraform tests | 3 passed |
 
 ```powershell
 pytest
@@ -118,24 +214,28 @@ pytest
 npm --prefix frontend test
 ```
 
-[Testing](docs/testing.md) states which tests use mocks, and how to run the live ones for Claude and BigQuery.
+[Testing](docs/testing.md) says which tests use mocks and how to run the live ones.
 
 ## Deployment
 
-[Deployment guide](docs/deployment.md): Terraform for the cloud resources, then GitHub Actions for gradual releases with health checks and rollback.
+The [deployment guide](docs/deployment.md) covers the Google Cloud project, BigQuery, Cloud Storage, access, secrets, Cloud Run, Google sign-in and GitHub Actions. It has not been followed end to end yet, so treat the first deployment as a test.
 
-## Limitations
+## Known limitations
 
-- BigQuery, Cloud Run, Google sign-in and live Claude answers have not been tested against the real services.
-- Exchange rates are fixed constants, and growth patterns are invented.
+- BigQuery, Cloud Run, Google sign-in and live Claude answers are untested against the real services.
+- Exchange rates are fixed, and all growth patterns are invented.
 - Promotion uplift compares before and during. It does not prove cause.
 - The figure check covers numbers, not the reasoning around them.
-- Looker Studio does not apply the portal's roles.
+- [Looker Studio](docs/looker-studio.md) is a setup guide only, and would not apply the portal's roles.
 
-## Possible next steps
+## Future enhancements
 
-Live exchange rates, scheduled report delivery by email, BigQuery row-level security as a third layer, stock alerts from the inventory data, and a question set to measure answer quality.
+- Deploy to a test project and run the live tests.
+- Measure answer quality with a fixed set of questions.
+- Add BigQuery row-level security as a third layer.
+- Use live exchange rates.
+- Send the weekly report by email, and alert on low stock.
 
-## More
+## Documentation
 
-[User guide](docs/user-guide.md) · [Demo walkthrough](docs/demo-walkthrough.md) · [MIT licence](LICENSE)
+[Architecture](docs/architecture.md) · [Data model](docs/data-model.md) · [Security](docs/security.md) · [Testing](docs/testing.md) · [Deployment](docs/deployment.md) · [User guide](docs/user-guide.md) · [Demo walkthrough](docs/demo-walkthrough.md)

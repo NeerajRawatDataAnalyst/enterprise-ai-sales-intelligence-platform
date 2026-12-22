@@ -58,6 +58,15 @@ describe("executive dashboard", () => {
     expect(screen.getByText("Falling Foods")).toBeInTheDocument();
     expect(screen.queryByText("Gross margin")).not.toBeInTheDocument();
   });
+  it("shows the first rows of a long table and the rest on request", async () => {
+    const top = Array.from({ length: 8 }, (_, i) => ({ ...executive.attention[0], account_id: `A${i}`, account_name: `Account ${i}`, reasons: undefined }));
+    mockApi({ "/filters": filters, "/me": me("administrator"), "/dashboards/accounts": { summary: executive.summary, top: [], declining: top, growing: [], attention: [] } });
+    open("/accounts");
+    const card = within((await screen.findAllByRole("region", { name: "Largest declines" }))[0]!);
+    expect(card.queryByText("Account 7")).not.toBeInTheDocument();
+    await userEvent.click(card.getByRole("button", { name: "Show all 8" }));
+    expect(card.getByText("Account 7")).toBeInTheDocument();
+  });
   it("offers every chart as a table", async () => {
     mockApi({ ...base, "/me": me("administrator") });
     open("/executive");
@@ -83,7 +92,7 @@ describe("executive dashboard", () => {
 });
 
 describe("assistant", () => {
-  const agents = { mode: "offline", agents: [{ key: "sales", title: "Sales Intelligence Agent", description: "d", examples: ["Which markets lead?"] }] };
+  const agents = { mode: "offline", agents: [{ key: "sales", title: "Sales Intelligence Agent", description: "d", examples: ["Which markets lead?"], tools: ["get_sales_summary"] }] };
   it("labels offline mode, shows evidence and warns about unsupported figures", async () => {
     mockApi({ "/me": me("analyst"), "/agents": agents, "/agents/sales/ask": { text: "**US** led with $9.9M", mode: "offline", model: "", grounding: { checked: 1, unsupported: ["$9.9M"], ok: false }, calls: [{ tool: "get_market_performance", args: {}, ms: 3, is_error: false, data: {} }] } });
     open("/assistant");
@@ -92,13 +101,13 @@ describe("assistant", () => {
     expect(await screen.findByText(/Not found in the data: \$9.9M/)).toBeInTheDocument();
     expect(screen.getByText("get_market_performance")).toBeInTheDocument();
   });
-  it("does not run HTML from an answer", async () => {
-    mockApi({ "/me": me("analyst"), "/agents": agents, "/agents/sales/ask": { text: "<img src=x onerror=alert(1)> [x](javascript:alert(1))", mode: "claude", model: "m", grounding: { checked: 0, unsupported: [], ok: true }, calls: [] } });
+  it("does not run HTML, load images or follow links from an answer", async () => {
+    mockApi({ "/me": me("analyst"), "/agents": agents, "/agents/sales/ask": { text: "<img src=x onerror=alert(1)> [x](javascript:alert(1)) ![pixel](https://evil.example/?q=secret) [click](https://evil.example)", mode: "claude", model: "m", grounding: { checked: 0, unsupported: [], ok: true }, calls: [] } });
     const { container } = open("/assistant");
     await userEvent.type(await screen.findByLabelText("Your question"), "hi{Enter}");
     await screen.findByText("No figures to check");
     expect(container.querySelector(".md img")).toBeNull();
-    expect(container.querySelector(".md a")?.getAttribute("href") ?? "").not.toContain("javascript");
+    expect(container.querySelector(".md a")).toBeNull();
   });
   it("keeps the question when the request fails", async () => {
     mockApi({ "/me": me("analyst"), "/agents": agents, "/agents/sales/ask": new Status(429, "Too many AI requests.") });

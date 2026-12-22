@@ -107,6 +107,8 @@ def test_ask_offline_and_rate_limit(app):
     c = sign_in(app, "analyst@grdg.example")
     r = c.post("/api/agents/sales/ask", json={"question": "Which markets generated the highest revenue?"}).json()
     assert r["mode"] == "offline" and r["calls"] and r["grounding"]["ok"]
+    tools = {a["key"]: a["tools"] for a in c.get("/api/agents").json()["agents"]}
+    assert "get_market_performance" in tools["sales"] and "get_account_performance" not in tools["sales"]  # not permitted for analysts
     assert c.post("/api/agents/reporting/ask", json={"question": "Summarise the week"}).status_code == 403
     assert c.post("/api/agents/nope/ask", json={"question": "hello"}).status_code == 404
     codes = [c.post("/api/agents/sales/ask", json={"question": "Which markets generated the highest revenue?"}).status_code for _ in range(12)]
@@ -193,6 +195,13 @@ def test_google_sign_in(google):
     assert all(x in cookie for x in ("HttpOnly", "Secure", "SameSite=lax", "Path=/"))
     assert seen["query"]["code_challenge_method"] == "S256" and seen["code_verifier"]
     assert c.post("/api/auth/dev-login", json={"email": "admin@grdg.example"}, headers=H).status_code == 404
+
+
+def test_callback_survives_hostile_input(google):
+    c, _, _ = google()
+    c.get("/api/auth/login")
+    r = c.get("/api/auth/callback", params={"code": "abc", "state": "é\u2603"})  # used to raise TypeError and return 500
+    assert r.status_code == 303 and r.headers["location"].endswith("/login?error=invalid")
 
 
 @pytest.mark.parametrize("claims,code", [

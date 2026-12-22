@@ -4,6 +4,40 @@
 
 You need a Google Cloud project with billing, a Google Workspace domain, an Anthropic API key, and `gcloud`, `terraform` and `docker`. Use a separate project per environment. Commands are for a Bash shell such as Cloud Shell.
 
+## Status by component
+
+| Component | Status |
+|---|---|
+| Local application | Verified: runs, all tests pass |
+| Docker | Verified on GitHub Actions: images built and browser-tested. Not run on the development machine |
+| BigQuery | Not verified. Requests are tested with a fake client; the same SQL runs on DuckDB |
+| Cloud Run | Not verified. No service has been created |
+| Google SSO | Not verified. Token checks are tested with a local signing key |
+| Claude API | Not verified. The real SDK is tested with simulated replies |
+| MCP | Verified locally over HTTP. Not verified as a private Cloud Run service |
+| CI/CD | Checks verified. Deployment and rollback have not run |
+
+## What Terraform creates
+
+| Service | Resources |
+|---|---|
+| APIs | Every API the platform needs, switched on for you |
+| BigQuery | Datasets `sip_raw`, `sip_staging`, `sip_analytics`, `sip_ops` |
+| Cloud Storage | One private landing bucket with versioning |
+| Cloud Run | Services `sip-web`, `sip-api`, `sip-mcp` (private), and the job `sip-pipeline` with a daily schedule |
+| Secret Manager | Four empty secrets, filled in step 3 |
+| Artifact Registry | One image repository |
+| IAM | One service account for each service, plus one for GitHub |
+
+Each service account has only the access it needs:
+
+| Service | BigQuery | Other |
+|---|---|---|
+| API | Read analytics and staging; write `sip_ops` | Add files to the bucket, start the pipeline, call the MCP server |
+| MCP server | Read analytics; write the audit log in `sip_ops` | |
+| Pipeline | Write all four datasets | Read the bucket |
+| GitHub | None | Push images, update Cloud Run. Uses short-lived tokens, no stored key |
+
 ## 1. Foundations
 
 ```bash

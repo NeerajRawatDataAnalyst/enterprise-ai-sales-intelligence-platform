@@ -22,6 +22,11 @@ TOKEN_URL = "https://oauth2.googleapis.com/token"  # nosec B105
 OAUTH_MAX_AGE = 600
 
 
+def same(a: str, b: str) -> bool:
+    """Constant-time comparison. Encoded first, because compare_digest raises on non-ASCII text, which a caller controls."""
+    return secrets.compare_digest(a.encode(), b.encode())
+
+
 class SignInError(Exception):
     """code is shown to the browser; detail only goes to the audit trail."""
 
@@ -73,7 +78,7 @@ class Auth:
             tx = self._oauth.loads(cookie or "", max_age=OAUTH_MAX_AGE)
         except BadSignature as exc:
             raise SignInError("expired", "missing or expired transaction") from exc
-        if not secrets.compare_digest(tx["state"], state):
+        if not same(tx["state"], state):
             raise SignInError("invalid", "state mismatch")
         try:
             r = httpx.post(TOKEN_URL, timeout=10, data={"code": code, "client_id": self.s.google_client_id, "client_secret": self.s.google_client_secret.get_secret_value(),
@@ -90,7 +95,7 @@ class Auth:
             claims = id_token.verify_oauth2_token(token, google_requests.Request(), self.s.google_client_id, clock_skew_in_seconds=10)
         except Exception as exc:
             raise SignInError("invalid", f"ID token rejected: {type(exc).__name__}") from exc
-        if not secrets.compare_digest(str(claims.get("nonce", "")), nonce):
+        if not same(str(claims.get("nonce", "")), nonce):
             raise SignInError("invalid", "nonce mismatch")
         # hd is set by Google for Workspace accounts. The email suffix alone is not proof of membership.
         if str(claims.get("hd", "")).lower() not in self.s.domains or not claims.get("email_verified"):

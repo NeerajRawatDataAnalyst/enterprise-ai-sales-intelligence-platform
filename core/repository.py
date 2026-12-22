@@ -238,6 +238,12 @@ class AnalyticsRepository:
           {_sum('units', CUR)} AS units, {_sum('margin_usd', CUR)} AS margin_usd, {_sum('gross_sales_usd', CUR)} AS gross_sales_usd, {_sum('discount_usd', CUR)} AS discount_usd
           FROM analytics.v_sales_enriched WHERE ({CUR} OR {PREV}) AND {SCOPE} AND {CATEGORY} GROUP BY category ORDER BY revenue_usd DESC""", self._params(f), f.markets))
 
+    def product_months(self, p: Principal, f: Filters) -> list[Row]:
+        """Units and average selling price by month, for the months the period touches."""
+        return self._run(p, Perm.PRODUCTS, f"""SELECT sale_month, SUM(revenue_usd) AS revenue_usd, SUM(units) AS units, SAFE_DIVIDE(SUM(revenue_usd), SUM(units)) AS average_selling_price_usd
+          FROM analytics.v_product_sales_trends WHERE sale_month BETWEEN @first_month AND @end AND {SCOPE} AND {CATEGORY} GROUP BY sale_month ORDER BY sale_month""",
+                         self._month_params(f), f.markets)
+
     def price_changes(self, p: Principal, f: Filters, limit: int = 20) -> list[Row]:
         """Largest list-price changes that took effect inside the period."""
         return self._run(p, Perm.PRODUCTS, f"""SELECT product_id, product_name, category, market_id, effective_from, previous_price_local, list_price_local, currency_code, price_change

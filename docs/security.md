@@ -52,6 +52,18 @@ If Claude's safety system declines a request, the API is set to retry with a fal
 
 Terraform creates empty secrets; a person adds the values, so none is in code or Terraform state. GitHub deploys with short-lived tokens. CI scans for committed secrets.
 
+## Review of December 2026
+
+A self-review, not an independent audit. It covered sign-in, sessions, roles, API routes, secrets, cloud identities, queries, MCP permissions, data leakage and prompt injection.
+
+| Finding | Change |
+|---|---|
+| Unusual characters in the Google callback address caused a server error | Now refused cleanly, with a test |
+| An image or link in an assistant answer could have sent data to another site. The deployed site's content policy already blocked images | The portal no longer shows images or active links in answers and report previews |
+| No browser rule against using the camera, microphone or location | Added to the portal's web server |
+
+Checked with no change needed: spreadsheet formulas in Excel exports, scripts in HTML reports, routes without a session, forged cookies, questions about markets outside a user's scope, and margin figures reaching the model.
+
 ## Known limits
 
 - The API address is public because the portal calls it; it relies on its own checks. Consider Cloud Armor or Identity-Aware Proxy.

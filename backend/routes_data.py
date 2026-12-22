@@ -33,7 +33,7 @@ def executive(st: St, f: F, user: Principal = allow(Perm.EXECUTIVE)) -> dict:
 @router.get("/dashboards/sales")
 def sales(st: St, f: F, user: Principal = allow(Perm.SALES)) -> dict:
     r = st.repo
-    return {"summary": r.summary(user, f), "monthly": r.monthly(user, f), "markets": r.markets(user, f), "market_trend": r.market_trend(user, f), "distributors": r.distributors(user, f),
+    return {"summary": r.summary(user, f), "monthly": r.monthly(user, f), "markets": r.markets(user, f), "market_trend": r.market_trend(user, f), "distributors": r.distributors(user, f), "categories": r.categories(user, f),
             "promotions": {"summary": r.promotion_summary(user, f), "recent": r.promotions(user, f, 10)}}
 
 
@@ -54,7 +54,8 @@ def account_trend(account_id: Annotated[str, PathParam(pattern=r"^[A-Za-z0-9]{2,
 @router.get("/dashboards/products")
 def products(st: St, f: F, user: Principal = allow(Perm.PRODUCTS)) -> dict:
     r = st.repo
-    return {"summary": r.summary(user, f), "categories": r.categories(user, f), "top": r.products(user, f, 15), "price_anomalies": r.price_anomalies(user, f), "price_changes": r.price_changes(user, f, 10)}
+    return {"summary": r.summary(user, f), "categories": r.categories(user, f), "top": r.products(user, f, 15), "price_anomalies": r.price_anomalies(user, f), "price_changes": r.price_changes(user, f, 10),
+            "monthly": r.product_months(user, f)}
 
 
 # ---- uploads --------------------------------------------------------------------------------

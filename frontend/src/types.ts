@@ -23,11 +23,12 @@ export interface PriceAnomaly { product_id: string; product_name: string; catego
 export interface PriceChange { product_id: string; product_name: string; category: string; market_id: string; effective_from: string; previous_price_local: number; list_price_local: number; currency_code: string; price_change: number }
 
 export interface Executive { summary: Summary; monthly: Month[]; markets: MarketRow[]; top_products: Product[]; categories: CategoryRow[]; attention: Account[] }
-export interface Sales { summary: Summary; monthly: Month[]; markets: MarketRow[]; market_trend: MarketMonth[]; distributors: Distributor[]; promotions: { summary: PromotionSummary; recent: Promotion[] } }
+export interface Sales { summary: Summary; monthly: Month[]; markets: MarketRow[]; market_trend: MarketMonth[]; categories: CategoryRow[]; distributors: Distributor[]; promotions: { summary: PromotionSummary; recent: Promotion[] } }
 export interface Accounts { summary: Summary; top: Account[]; declining: Account[]; growing: Account[]; attention: Account[] }
-export interface Products { summary: Summary; categories: CategoryRow[]; top: Product[]; price_anomalies: PriceAnomaly[]; price_changes: PriceChange[] }
+export interface ProductMonth { sale_month: string; revenue_usd: number; units: number; average_selling_price_usd: number | null }
+export interface Products { summary: Summary; monthly: ProductMonth[]; categories: CategoryRow[]; top: Product[]; price_anomalies: PriceAnomaly[]; price_changes: PriceChange[] }
 
-export interface Agent { key: string; title: string; description: string; examples: string[] }
+export interface Agent { key: string; title: string; description: string; examples: string[]; tools: string[] }
 export interface ToolCall { tool: string; args: Record<string, unknown>; ms: number; is_error: boolean; data: Record<string, unknown> }
 export interface Answer { text: string; mode: "claude" | "offline"; model: string; grounding: { checked: number; unsupported: string[]; ok: boolean }; calls: ToolCall[] }
 export interface ReportInfo { report_id: string; title: string; created_by: string; created_at: string; mode: string }

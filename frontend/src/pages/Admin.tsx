@@ -40,15 +40,21 @@ function Users() {
   </div>;
 }
 
+const LABELS: Record<string, string> = {
+  "dashboard:executive": "Executive dashboard", "analytics:sales": "Sales analytics", "analytics:accounts": "Account analytics", "analytics:products": "Product analytics", "data:margin": "Margin and cost figures",
+  "ai:sales": "Sales assistant", "ai:reporting": "Weekly reports", "ai:pricing": "Pricing assistant", "data:upload": "Upload files and run the pipeline", "pipeline:view": "Pipeline monitoring", "admin:manage": "Users, roles and audit log",
+  environment: "Environment", warehouse: "Data warehouse", auth_mode: "Sign-in method", ai_mode: "Assistant mode", ai_model: "Claude model", mcp: "MCP tool server", landing: "File landing zone", session_hours: "Session length (hours)",
+};
+
 const Roles = () => <Card title="What each role may do" note="Enforced by the API and again by the data layer"><Data of={useApi<{ permissions: string[]; roles: Record<string, string[]> }>("/admin/roles")}>{({ permissions, roles }) => <Table caption="Role permissions" rows={permissions} rowKey={(p) => p} columns={[
-  { head: "Permission", cell: (p) => <code>{p}</code> }, ...ROLES.map((r) => ({ head: words(r), cell: (p: string) => (roles[r]?.includes(p) ? <Badge tone="good">Yes</Badge> : <span className="muted">No</span>) }))]} />}</Data></Card>;
+  { head: "Permission", cell: (p) => <>{LABELS[p] ?? words(p)} <code className="muted">{p}</code></> }, ...ROLES.map((r) => ({ head: words(r), cell: (p: string) => (roles[r]?.includes(p) ? <Badge tone="good">Yes</Badge> : <span className="muted">No</span>) }))]} />}</Data></Card>;
 
 const AuditLog = () => <Card title="Audit log" note="Latest 200 events"><Data of={useApi<AuditRow[]>("/admin/audit")}>{(rows) => <Table caption="Audit log" rows={rows.map((r, i) => ({ ...r, key: String(i) }))} rowKey={(r) => r.key} columns={[
   { head: "Time", cell: (r) => time(r.event_time) }, { head: "User", cell: (r) => r.actor }, { head: "Action", cell: (r) => <code>{r.action}</code> }, { head: "Target", cell: (r) => r.target }, { head: "Outcome", cell: (r) => <Badge tone={statusTone(r.outcome)}>{r.outcome}</Badge> }, { head: "Detail", cell: (r) => <code>{r.detail.slice(0, 160)}</code> }]} />}</Data></Card>;
 
-const System = () => <Card title="System"><Data of={useApi<Record<string, string | number | null>>("/admin/system")}>{(s) => <Table caption="System" rows={Object.entries(s)} rowKey={([k]) => k} columns={[{ head: "Setting", cell: ([k]) => words(k) }, { head: "Value", cell: ([, v]) => String(v ?? "–") }]} />}</Data></Card>;
+const Settings = () => <Card title="Application settings" note="Read only. Settings come from the environment, so they are changed at deployment."><Data of={useApi<Record<string, string | number | null>>("/admin/system")}>{(s) => <Table caption="Application settings" rows={Object.entries(s)} rowKey={([k]) => k} columns={[{ head: "Setting", cell: ([k]) => LABELS[k] ?? words(k) }, { head: "Value", cell: ([, v]) => String(v ?? "–") }]} />}</Data></Card>;
 
-const TABS = { Users, Roles, "Audit log": AuditLog, System };
+const TABS = { Users, Roles, "Audit log": AuditLog, Settings };
 export default function Admin() {
   const [tab, setTab] = useState<keyof typeof TABS>("Users");
   const Tab = TABS[tab];

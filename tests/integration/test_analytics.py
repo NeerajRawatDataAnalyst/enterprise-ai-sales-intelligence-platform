@@ -20,6 +20,17 @@ def test_totals_agree_between_views(repo, year):
     assert sum(m["share"] for m in repo.markets(ADMIN, year)) == pytest.approx(1, abs=1e-3)
 
 
+def test_kpis_match_an_independent_calculation(repo, year):
+    """The dashboard figures again, straight from the fact table and without the views or the repository."""
+    s = repo.summary(ADMIN, year)
+    raw = repo.engine.query("""SELECT SUM(net_sales_usd) AS revenue, SUM(quantity) AS units, COUNT(*) AS n, COUNT(DISTINCT account_id) AS accounts, SUM(margin_usd) AS margin,
+        SUM(discount_usd) AS discount, SUM(gross_sales_usd) AS gross FROM analytics.fact_sales WHERE sale_date BETWEEN @a AND @b""", {"a": year.period.start, "b": year.period.end})[0]
+    assert s["revenue_usd"] == pytest.approx(raw["revenue"], abs=0.01) and (s["units"], s["transactions"], s["active_accounts"]) == (raw["units"], raw["n"], raw["accounts"])
+    assert s["margin_rate"] == pytest.approx(raw["margin"] / raw["revenue"], abs=1e-4) and s["discount_rate"] == pytest.approx(raw["discount"] / raw["gross"], abs=1e-4)
+    months = repo.product_months(ANALYST, year)
+    assert len(months) == 12 and sum(m["units"] for m in months) == raw["units"] and sum(m["revenue_usd"] for m in months) == pytest.approx(raw["revenue"], rel=1e-6)
+
+
 def test_manager_sees_only_their_markets(repo, year):
     assert {m["market_id"] for m in repo.markets(MANAGER, year)} == {"GB", "DE"}
     assert {a["market_id"] for a in repo.accounts(MANAGER, year, limit=1000)} <= {"GB", "DE"}

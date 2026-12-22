@@ -21,6 +21,17 @@ flowchart LR
 
 Locally the same code runs with DuckDB instead of BigQuery, a folder instead of Cloud Storage, and the MCP server inside the API process.
 
+The [README diagram](../README.md#architecture) marks which parts run today and which are only written.
+
+| Layer | Runs today | Written, never run against the real service |
+|---|---|---|
+| Frontend | React portal, demo sign-in, menu by role | Google Workspace sign-in |
+| API | FastAPI, sessions, permissions, business services | |
+| AI | MCP tools, grounding check, offline mode | Claude agents (tested with simulated replies) |
+| Data engineering | Ingestion, validation, transformation, DuckDB loading | BigQuery loading, Cloud Storage landing area |
+| Google Cloud | | Cloud Run, BigQuery, Cloud Storage, IAM, Secret Manager, Scheduler |
+| DevOps | GitHub Actions checks, Docker images | Terraform apply, deployment, rollback |
+
 ## Data flow
 
 ```mermaid
@@ -87,5 +98,7 @@ sequenceDiagram
 | `infrastructure/terraform/` | Cloud resources and access |
 | `deployment/` | Dockerfiles and release scripts |
 | `.github/workflows/` | Checks, deployment, rollback |
+| `tests/` | Python unit, integration and live tests |
+| `screenshots/` | Pictures for the README, made by the browser tests |
 
 The SQL guard and MCP setup follow the approach of my earlier project, [ai-conversational-bi-platform](https://github.com/NeerajRawatDataAnalyst/ai-conversational-bi-platform).

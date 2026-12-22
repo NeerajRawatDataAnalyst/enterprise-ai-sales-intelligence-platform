@@ -27,7 +27,7 @@ Choose an agent, then an example or your own question:
 - **Pricing & Promotion:** Which products show unusual pricing? Which promotions performed best?
 - **Automated Reporting:** Summarise the latest week. Which accounts need management attention?
 
-Under each answer, a tick means every figure was found in the data, and a warning lists figures that were not. **Data used** shows the exact queries and results. The assistant reports what happened; it does not know why, so treat suggested causes as things to check.
+Under each answer, a tick means every figure was found in the data, and a warning lists figures that were not. **Sources** shows each query, its filters and its results. The panel on the right lists the data the agent may use for your role. The assistant reports what happened; it does not know why, so treat suggested causes as things to check.
 
 **Offline mode** means no Claude credential is set. Questions are then matched by keywords and answered from templates.
 
@@ -41,4 +41,4 @@ Under **Data upload**, add CSV or Excel files. Files with an unknown layout are 
 
 ## Administration
 
-Add people, choose their role, and limit them to certain markets if needed. Saving a change ends that person's open sessions. The audit log shows sign-ins, refused access, assistant questions, tool calls and downloads.
+Add people, choose their role, and limit them to certain markets if needed. Saving a change ends that person's open sessions. **Roles** shows what each role may do. The audit log shows sign-ins, refused access, assistant questions, tool calls and downloads. **Settings** shows how the platform is configured; it is read-only.

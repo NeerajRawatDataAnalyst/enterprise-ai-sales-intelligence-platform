@@ -52,7 +52,7 @@ export function Filters({ period }: { period?: PeriodInfo }) {
       <label>Compare with<select value={params.get("compare") ?? "yoy"} onChange={(e) => set({ compare: e.target.value })}><option value="yoy">Same period last year</option><option value="prior">Previous period</option></select></label>
       <label>Market<select value={params.get("market") ?? ""} onChange={(e) => set({ market: e.target.value })}><option value="">{o.markets.length > 1 ? "All my markets" : "My market"}</option>{o.markets.map((m) => <option key={m.market_id} value={m.market_id}>{m.market_name}</option>)}</select></label>
       <label>Category<select value={params.get("category") ?? ""} onChange={(e) => set({ category: e.target.value })}><option value="">All categories</option>{o.categories.map((c) => <option key={c}>{c}</option>)}</select></label>
-      {period && <p className="muted">{period.note ?? `Compared with ${day(period.previous_start)} to ${day(period.previous_end)}`}</p>}
+      {period && <p className="muted">{period.note ?? <>Compared with<br />{day(period.previous_start)} to {day(period.previous_end)}</>}</p>}
     </div>
   );
 }

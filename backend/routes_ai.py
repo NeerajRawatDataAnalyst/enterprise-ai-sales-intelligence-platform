@@ -14,6 +14,7 @@ from agents.reporting_agent import report
 from backend.state import St, State, User, allow
 from core.periods import Period
 from core.rbac import Perm, Principal
+from mcp_server.tools import TOOL_PERMISSIONS
 
 router = APIRouter(prefix="/api", tags=["ai"])
 
@@ -36,7 +37,8 @@ def _throttle(st: State, user: Principal) -> None:
 
 @router.get("/agents")
 def list_agents(user: User, st: St) -> dict:
-    return {"mode": st.agents.mode, "agents": [{"key": a.key, "title": a.title, "description": a.description, "examples": a.examples} for a in AGENTS.values() if user.can(a.permission)]}
+    return {"mode": st.agents.mode, "agents": [{"key": a.key, "title": a.title, "description": a.description, "examples": a.examples,
+                                                      "tools": [t for t in a.tools if user.can(TOOL_PERMISSIONS[t])]} for a in AGENTS.values() if user.can(a.permission)]}
 
 
 @router.post("/agents/{key}/ask")
