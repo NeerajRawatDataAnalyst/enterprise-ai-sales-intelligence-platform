@@ -1,0 +1,9 @@
+project_id             = "your-project-id"
+region                 = "europe-west1"
+data_location          = "EU"
+environment            = "staging"
+google_client_id       = "0000-xxxx.apps.googleusercontent.com"
+allowed_domains        = "your-company.example"
+bootstrap_admin_emails = "you@your-company.example"
+github_repository      = "OWNER/enterprise-ai-sales-intelligence-platform"
+deploy_services        = false # true for the second apply, with the two image variables

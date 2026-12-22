@@ -1,0 +1,63 @@
+name: Deploy
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read, id-token: write }
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  build: # everything from here on is skipped until the repository variables in docs/deployment.md are set
+    needs: checks
+    if: vars.GCP_PROJECT != '' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env: { REPO: "${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT }}/sales-intelligence", REGION: "${{ vars.GCP_REGION }}" }
+    outputs: { tag: "${{ github.sha }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: google-github-actions/auth@v3
+        with: { workload_identity_provider: "${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}", service_account: "${{ vars.GCP_DEPLOYER }}" }
+      - uses: google-github-actions/setup-gcloud@v3
+      - run: gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+      - name: Build and push, tagged with the commit
+        run: |
+          for app in backend frontend; do
+            docker build -f "deployment/docker/$app.Dockerfile" -t "$REPO/$app:$GITHUB_SHA" .
+            docker push "$REPO/$app:$GITHUB_SHA"
+          done
+
+  pipeline-job:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: ${{ vars.DEPLOY_ENVIRONMENT || 'staging' }}
+    steps:
+      - uses: google-github-actions/auth@v3
+        with: { workload_identity_provider: "${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}", service_account: "${{ vars.GCP_DEPLOYER }}" }
+      - uses: google-github-actions/setup-gcloud@v3
+      - env: { PROJECT: "${{ vars.GCP_PROJECT }}", REGION: "${{ vars.GCP_REGION }}" }
+        run: gcloud run jobs update sip-pipeline --project "$PROJECT" --region "$REGION" --image "$REGION-docker.pkg.dev/$PROJECT/sales-intelligence/backend:$GITHUB_SHA" --quiet
+
+  mcp:
+    needs: [build, pipeline-job]
+    uses: ./.github/workflows/deploy-service.yml
+    with: { service: sip-mcp, image: "${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT }}/sales-intelligence/backend:${{ needs.build.outputs.tag }}" }
+
+  api:
+    needs: [build, mcp]
+    uses: ./.github/workflows/deploy-service.yml
+    with: { service: sip-api, health_path: /api/ready, image: "${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT }}/sales-intelligence/backend:${{ needs.build.outputs.tag }}" }
+
+  web:
+    needs: [build, api]
+    uses: ./.github/workflows/deploy-service.yml
+    with: { service: sip-web, health_path: /healthz, image: "${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT }}/sales-intelligence/frontend:${{ needs.build.outputs.tag }}" }
+
+  verify:
+    needs: web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the deployed portal from outside
+        env: { PORTAL_URL: "${{ vars.PORTAL_URL }}" }
+        run: bash deployment/scripts/verify.sh "$PORTAL_URL"

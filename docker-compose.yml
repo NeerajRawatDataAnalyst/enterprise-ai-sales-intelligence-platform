@@ -1,0 +1,33 @@
+# Local demo with no cloud account: docker compose up --build, then open http://localhost:8080
+# DuckDB allows one process at a time, so the loader finishes before the API starts and MCP runs inside the API.
+x-backend: &backend
+  build: { context: ., dockerfile: deployment/docker/backend.Dockerfile }
+  image: sales-intelligence-backend:local
+  environment: &env
+    ENVIRONMENT: local
+    AUTH_MODE: dev
+    DUCKDB_PATH: /data/warehouse.duckdb
+    LANDING_DIR: /data/landing
+    APP_BASE_URL: http://localhost:8080
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  volumes: ["warehouse:/data"]
+
+services:
+  loader:
+    <<: *backend
+    command: ["sh", "-c", "python -m data_generator.generate --out /data/landing && python -m pipelines.runner --trigger compose"]
+  api:
+    <<: *backend
+    depends_on: { loader: { condition: service_completed_successfully } }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/api/ready')"]
+      interval: 10s
+      retries: 12
+  web:
+    build: { context: ., dockerfile: deployment/docker/frontend.Dockerfile }
+    image: sales-intelligence-web:local
+    depends_on: { api: { condition: service_healthy } }
+    ports: ["127.0.0.1:8080:8080"]
+
+volumes:
+  warehouse:

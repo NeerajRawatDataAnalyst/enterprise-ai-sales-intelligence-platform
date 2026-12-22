@@ -1,0 +1,16 @@
+**
+!requirements.txt
+!core/**
+!pipelines/**
+!agents/**
+!mcp_server/**
+!backend/**
+!data_generator/**
+!sql/**
+!frontend/**
+!deployment/docker/nginx.conf.template
+**/__pycache__
+frontend/node_modules
+frontend/dist
+frontend/test-results
+frontend/playwright-report

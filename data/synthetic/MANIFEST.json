@@ -1,0 +1,356 @@
+{
+ "notice": "Synthetic demonstration data. Not derived from any real company.",
+ "seed": 20261130,
+ "period": [
+  "2024-12-01",
+  "2026-11-30"
+ ],
+ "counts": {
+  "sales_rows_clean_basis": 100000,
+  "sales_rows_in_files": 100800,
+  "products": 500,
+  "accounts": 200,
+  "distributors": 25,
+  "markets": 8,
+  "promotions": 173,
+  "price_records": 8472,
+  "targets": 1152,
+  "inventory_rows": 94680
+ },
+ "expected_quality": {
+  "rejected": {
+   "MISSING_PRODUCT_ID": 300,
+   "INVALID_CURRENCY": 200,
+   "INVALID_NUMERIC": 250,
+   "INVALID_DATE": 100,
+   "UNKNOWN_PRODUCT": 100,
+   "UNKNOWN_ACCOUNT": 100
+  },
+  "duplicates_removed": 800,
+  "loaded_sales": 98950,
+  "account_names_filled": 5,
+  "duplicate_products": 3
+ },
+ "files": {
+  "master/markets.csv": {
+   "rows": 8,
+   "content_sha256": "74fc8bf8e18386076a980d36d884dc01eef84923ceb389f2ab47c3efc5dfb688"
+  },
+  "master/distributors.csv": {
+   "rows": 25,
+   "content_sha256": "54b0e8b02daf4021de0d7def2a689952f66bdd3f7b32afb637da268a353c4219"
+  },
+  "master/products.csv": {
+   "rows": 503,
+   "content_sha256": "373e9a434a1d6017b9a85f4624d30f64715f8731b2d597bbc080464c7b23da7f"
+  },
+  "master/accounts.csv": {
+   "rows": 200,
+   "content_sha256": "ec22372c786899ccf5ca09c59748b08677eb6f6dacc9bf3a48735aa195d92650"
+  },
+  "master/pricing.csv": {
+   "rows": 8472,
+   "content_sha256": "8b22e89039f79945acd937ed6845cc8116a2f0ba7ead60d2dd1a74c51c9768f4"
+  },
+  "master/promotions.csv": {
+   "rows": 173,
+   "content_sha256": "ddfe6fff7efb9e33d85b227901a1efd2e14465811342b8106a29530d7ef2b2bc"
+  },
+  "master/sales_targets.csv": {
+   "rows": 1152,
+   "content_sha256": "027e030d894aa4aa692ab7784523c9083ae3c6bc84e52de60999020be56d8b52"
+  },
+  "master/inventory.csv": {
+   "rows": 94680,
+   "content_sha256": "a7de030da344c16d387238e121ce4d1f3ba2fd019ca71487b13d75a0fc53a373"
+  },
+  "sales/distributor/distributor_sales_2024-12.csv": {
+   "rows": 2024,
+   "content_sha256": "718602a05c489e6219c047e295614a81eae7ba2fb3b9f829f298a5ef694b838b"
+  },
+  "sales/excel/monthly_export_2024-12.xlsx": {
+   "rows": 897,
+   "content_sha256": "ea973ac0afbcf63c4912931b925a0f6fbd7fcd1c173b72016dc10122617c96da"
+  },
+  "sales/retail/retail_transactions_2024-12.csv": {
+   "rows": 1560,
+   "content_sha256": "da1f1698cb302b4023192b1f26a707f76684e475cd149ec0d9e3fdd3f0bd60a2"
+  },
+  "sales/distributor/distributor_sales_2025-01.csv": {
+   "rows": 2004,
+   "content_sha256": "9dfb123492a6b4522f7988e748dab4e257a63f6f3c1f70c99c079020195d8dcf"
+  },
+  "sales/excel/monthly_export_2025-01.xlsx": {
+   "rows": 873,
+   "content_sha256": "2b378145bd70e8337cb3ebbdcdb8c37eceaa450b29a7e9ff87a1ee4e71db2cda"
+  },
+  "sales/retail/retail_transactions_2025-01.csv": {
+   "rows": 1560,
+   "content_sha256": "36ab2aa21365c46b15fdaeef9fe242255eb238cfc3fc3a7d739a884606991ecf"
+  },
+  "sales/distributor/distributor_sales_2025-02.csv": {
+   "rows": 1760,
+   "content_sha256": "1542eb4db3ffe5fba94a5c544a068af7a122aef4c9dd95c2dc92e6b6d07e7722"
+  },
+  "sales/excel/monthly_export_2025-02.xlsx": {
+   "rows": 775,
+   "content_sha256": "5b3da847ed9dde542afd0cb9589ef411cbd1c3719a796e67b93f48b729079f6f"
+  },
+  "sales/retail/retail_transactions_2025-02.csv": {
+   "rows": 1337,
+   "content_sha256": "03ae188863936dcb86961afbc828565225f9918a6961fa8e6d395905558e000d"
+  },
+  "sales/distributor/distributor_sales_2025-03.csv": {
+   "rows": 1889,
+   "content_sha256": "9ba1eca203f2bfbb3a2ac147ee3890f0630ce724f00881d87d0ae3f3c547edbd"
+  },
+  "sales/excel/monthly_export_2025-03.xlsx": {
+   "rows": 866,
+   "content_sha256": "79cd2a8c3a46db6c602f963c754bac1bfdbd6aee128be4c2c0b486eeed57a54f"
+  },
+  "sales/retail/retail_transactions_2025-03.csv": {
+   "rows": 1428,
+   "content_sha256": "317c7a488481d3a98eba6e38ba6353a89e2bffebf768cf6d029788befc672d16"
+  },
+  "sales/distributor/distributor_sales_2025-04.csv": {
+   "rows": 1732,
+   "content_sha256": "7906de103ab8da1edd040a360c9f3e315856098a5e985510a6dcb6372f143ba5"
+  },
+  "sales/excel/monthly_export_2025-04.xlsx": {
+   "rows": 744,
+   "content_sha256": "0142355e826e9ba109abf9ae2f229c569a9129981b996202ed1a55ccad5de657"
+  },
+  "sales/retail/retail_transactions_2025-04.csv": {
+   "rows": 1392,
+   "content_sha256": "38d6b6a9f6bbd8138e5212979a85b541ce842bb702705642d1772f008ecde597"
+  },
+  "sales/distributor/distributor_sales_2025-05.csv": {
+   "rows": 1706,
+   "content_sha256": "3c92509942e16d1bfd79c2f16dce021fb00f643feb2d1d4a580cd19dbe4e010b"
+  },
+  "sales/excel/monthly_export_2025-05.xlsx": {
+   "rows": 769,
+   "content_sha256": "fb42632155c89da727bca7c687b37c45b7c865ccd408f19ee0a479dca41f5f6f"
+  },
+  "sales/retail/retail_transactions_2025-05.csv": {
+   "rows": 1383,
+   "content_sha256": "fbc89607140f8f1ae76969c1c48b5723daf46745243a08459488cbac81b5ea02"
+  },
+  "sales/distributor/distributor_sales_2025-06.csv": {
+   "rows": 1742,
+   "content_sha256": "f45030cbbd04a9bbfaf318c0137a3cfc5544e6966ebd19049b7701312bdb72cf"
+  },
+  "sales/excel/monthly_export_2025-06.xlsx": {
+   "rows": 725,
+   "content_sha256": "c209dd0a9895f1b665dd720cc19279eb987be05c5e625e204b50473862975606"
+  },
+  "sales/retail/retail_transactions_2025-06.csv": {
+   "rows": 1269,
+   "content_sha256": "2a37a0d835b6f473e7397651f56cbfd342eb10efd9d2e1a463b550fc3c6babf5"
+  },
+  "sales/distributor/distributor_sales_2025-07.csv": {
+   "rows": 1814,
+   "content_sha256": "78f044f81559cc5080dbb46d2c9656c32e1b6edcea804fbbf9f9a01e2b0308b2"
+  },
+  "sales/excel/monthly_export_2025-07.xlsx": {
+   "rows": 740,
+   "content_sha256": "d6857b801dc22a6e37be21ed1caf2b581df24df377fd126171bb35d1b9e3a4b0"
+  },
+  "sales/retail/retail_transactions_2025-07.csv": {
+   "rows": 1349,
+   "content_sha256": "08830b80829e64157701649274c443f81a7b1f2c89869c40d94441f351384367"
+  },
+  "sales/distributor/distributor_sales_2025-08.csv": {
+   "rows": 1801,
+   "content_sha256": "0a9dc579b02a7eb64dd822e4ae8799e6b22e4c440c22501b2e955dd2148e8b9f"
+  },
+  "sales/excel/monthly_export_2025-08.xlsx": {
+   "rows": 825,
+   "content_sha256": "7a028c9985b204faf9c873aefd3df91859a9991786747dd01d4b7f9ccc959629"
+  },
+  "sales/retail/retail_transactions_2025-08.csv": {
+   "rows": 1431,
+   "content_sha256": "cdd1eee764bda90f75d63efcf092ef3db6c68de04cfbc3887ce19882f3f4c598"
+  },
+  "sales/distributor/distributor_sales_2025-09.csv": {
+   "rows": 1935,
+   "content_sha256": "adcf69731a64bfe50200528c76a42a766ac1eb82ec52e3bd29a2bdd6266d3245"
+  },
+  "sales/excel/monthly_export_2025-09.xlsx": {
+   "rows": 867,
+   "content_sha256": "310201f9f648347aad8b4508c693cbf6445e4d695427e1fd812992f13afabf3b"
+  },
+  "sales/retail/retail_transactions_2025-09.csv": {
+   "rows": 1447,
+   "content_sha256": "b2c7996c16d5f32b37cf90df0cce1909d5b9c5b2e5851868413d147a085e61cf"
+  },
+  "sales/distributor/distributor_sales_2025-10.csv": {
+   "rows": 2088,
+   "content_sha256": "7a0278d226df2b6b27b35e4e88d17fc6b5afbf3fba87f3e62bffa92fb7e33222"
+  },
+  "sales/excel/monthly_export_2025-10.xlsx": {
+   "rows": 946,
+   "content_sha256": "bfb8dad64c0946b67a482324a6ac8372faf795e37e1ee77aaf7378bc6a3cb5a0"
+  },
+  "sales/retail/retail_transactions_2025-10.csv": {
+   "rows": 1578,
+   "content_sha256": "cb7bd3b1509160f5c379c402ccd39a7c396a060b433676108d392343827aa92b"
+  },
+  "sales/distributor/distributor_sales_2025-11.csv": {
+   "rows": 1980,
+   "content_sha256": "f78fe1b4dec93a9d517b6d666866afd143e6d01161a590992db17dc1b839b96d"
+  },
+  "sales/excel/monthly_export_2025-11.xlsx": {
+   "rows": 897,
+   "content_sha256": "539fa4420654c02276082a5f0122aa35847d53cc0d91f4edbbee8f36f7a7aa8b"
+  },
+  "sales/retail/retail_transactions_2025-11.csv": {
+   "rows": 1574,
+   "content_sha256": "39fd9c396200b0ac77b1426accb3d55a75107277ced5c9ce2f3afa04c318b4c2"
+  },
+  "sales/distributor/distributor_sales_2025-12.csv": {
+   "rows": 2126,
+   "content_sha256": "e6a932f82b980d4d223ea16c68d193bf7b5dc0282628a4a4d0fe0a0d0a61227d"
+  },
+  "sales/excel/monthly_export_2025-12.xlsx": {
+   "rows": 973,
+   "content_sha256": "87b015dabf711349ecda8f1b3e4caad6ddc82f8a74844c105b4aeb06f12ee88d"
+  },
+  "sales/retail/retail_transactions_2025-12.csv": {
+   "rows": 1653,
+   "content_sha256": "65f2bc371f775ca8e40c914385cfdf7d03e2ff4cacf951e3eda914996737c569"
+  },
+  "sales/distributor/distributor_sales_2026-01.csv": {
+   "rows": 2166,
+   "content_sha256": "bf01bc340e16ab694aaa39037cc174e531aefefd6b08762f70a04e8e7659782b"
+  },
+  "sales/excel/monthly_export_2026-01.xlsx": {
+   "rows": 892,
+   "content_sha256": "3abf2e171cb04d0e9b914817a0f8f54d55777064c1e4233509fe4008cbac8fd0"
+  },
+  "sales/retail/retail_transactions_2026-01.csv": {
+   "rows": 1738,
+   "content_sha256": "95ab89c6f1e6f169147254c50bd37fea684cd6341d84853a82a23a04158faab0"
+  },
+  "sales/distributor/distributor_sales_2026-02.csv": {
+   "rows": 1852,
+   "content_sha256": "0f7933b4db34a1897bfcb5f6e02635c6cbdd95a0e273b1958de6ef95af72a2c9"
+  },
+  "sales/excel/monthly_export_2026-02.xlsx": {
+   "rows": 815,
+   "content_sha256": "de12f506e7903c537e6329b7aac2e881a78932c635dc64bec6c5529ff545b076"
+  },
+  "sales/retail/retail_transactions_2026-02.csv": {
+   "rows": 1396,
+   "content_sha256": "4ad9f74bce749a963cf84781d1d2844f56fb77d95416731371efb1360a0349c0"
+  },
+  "sales/distributor/distributor_sales_2026-03.csv": {
+   "rows": 1941,
+   "content_sha256": "9147d1528f69e6db4d8c3fbd6b9c02a89aa9683bec41f804d61fa8d9cdbfd036"
+  },
+  "sales/excel/monthly_export_2026-03.xlsx": {
+   "rows": 847,
+   "content_sha256": "d2bcb06a115a7b2884edcadd1cf19e4680bef572266db4fb2afc49c2fb178de4"
+  },
+  "sales/retail/retail_transactions_2026-03.csv": {
+   "rows": 1569,
+   "content_sha256": "10e202c9ff19474ac3d5b21a4c19091037c1cd428a9abf43be3947a5510c0b56"
+  },
+  "sales/distributor/distributor_sales_2026-04.csv": {
+   "rows": 1838,
+   "content_sha256": "bcd352ac754bd4e1bab64dde58a96b0f7e63bd35a6b29a2e26d43c5e022e598e"
+  },
+  "sales/excel/monthly_export_2026-04.xlsx": {
+   "rows": 813,
+   "content_sha256": "47ff170f44e9d7a40186d186d78ad9ed0c053adf115e943e93772f7db72bb2fb"
+  },
+  "sales/retail/retail_transactions_2026-04.csv": {
+   "rows": 1445,
+   "content_sha256": "3da1e63ac263476a7db28a5aacbd09adc53350ad2ce7f2602925d8cd008a7f92"
+  },
+  "sales/distributor/distributor_sales_2026-05.csv": {
+   "rows": 1750,
+   "content_sha256": "c0eaaae14730fff41c4050ddced3d7361b442daccc01f974ef83f8e023537e60"
+  },
+  "sales/excel/monthly_export_2026-05.xlsx": {
+   "rows": 759,
+   "content_sha256": "23164b6778ee37d112ce830e4b07860e938773a9eefbbafbfe8d475fafc208d6"
+  },
+  "sales/retail/retail_transactions_2026-05.csv": {
+   "rows": 1387,
+   "content_sha256": "8e1bcacf4724fa98145c50f8a4ac6e5ead31a0467240a8df1ec332044f504c54"
+  },
+  "sales/distributor/distributor_sales_2026-06.csv": {
+   "rows": 1685,
+   "content_sha256": "907e4075dbf04d4d835fa1192fbc737d97eaafd6eb27731db1368efd042ea424"
+  },
+  "sales/excel/monthly_export_2026-06.xlsx": {
+   "rows": 783,
+   "content_sha256": "9071db37732b8df12a9e644633a03c675f5b952828dd80701286d87010459233"
+  },
+  "sales/retail/retail_transactions_2026-06.csv": {
+   "rows": 1390,
+   "content_sha256": "4ed9cce989e2e3ebcd4f8d5609d67923f6516587a9cacdb283635e5b5ef8f7fe"
+  },
+  "sales/distributor/distributor_sales_2026-07.csv": {
+   "rows": 1809,
+   "content_sha256": "14a1c7274906cabc4826ec02361e58e50207b13224824c1c2a06789a6c214ed1"
+  },
+  "sales/excel/monthly_export_2026-07.xlsx": {
+   "rows": 758,
+   "content_sha256": "3dd32dfa8bb3cab476dc729a32f8047109a940e7e47cdc58dced82afb2d85bf5"
+  },
+  "sales/retail/retail_transactions_2026-07.csv": {
+   "rows": 1382,
+   "content_sha256": "4c9c17b17a65971cc8e8b21f9c108b18bfbccaaa59582383bbb0e9fb53a46b26"
+  },
+  "sales/distributor/distributor_sales_2026-08.csv": {
+   "rows": 1728,
+   "content_sha256": "057f14604b7e228128a343b928a74e766f3cbaf3e124b9f8196d86bdc354bf4c"
+  },
+  "sales/excel/monthly_export_2026-08.xlsx": {
+   "rows": 839,
+   "content_sha256": "f636fe15bad54f2125d33363be02f34c4d15dedeb4d1f53629a198b62c5a2051"
+  },
+  "sales/retail/retail_transactions_2026-08.csv": {
+   "rows": 1357,
+   "content_sha256": "b62924aaa3648fd47d8f63b050c6aeab809d9304fda38b9231ad91a50c14ce88"
+  },
+  "sales/distributor/distributor_sales_2026-09.csv": {
+   "rows": 1931,
+   "content_sha256": "ec82b4d5d2a14ec3163f25c5b18080ec64c29cde1516f063561104b89f05b17f"
+  },
+  "sales/excel/monthly_export_2026-09.xlsx": {
+   "rows": 907,
+   "content_sha256": "8e7370febb9b4b3021a25e9729729de0bb82db87e1eea9b67bfb16ba8475b5f9"
+  },
+  "sales/retail/retail_transactions_2026-09.csv": {
+   "rows": 1473,
+   "content_sha256": "6b0d4575286dbbe477884393cf78da183c0825cf007a0fae4f1df399d24bdcd0"
+  },
+  "sales/distributor/distributor_sales_2026-10.csv": {
+   "rows": 2010,
+   "content_sha256": "992437d58b6713fb42846c78cefa1692306a0a9b3a3c4453a04399f74f352537"
+  },
+  "sales/excel/monthly_export_2026-10.xlsx": {
+   "rows": 949,
+   "content_sha256": "074af5384901c6fd6f4ef1647cc65c78665953533c8253ec311f7b1f8d1a112f"
+  },
+  "sales/retail/retail_transactions_2026-10.csv": {
+   "rows": 1565,
+   "content_sha256": "46130b23e75cb7701e242fc51cef89e59075e628235fe082b23d84b8b11acf2c"
+  },
+  "sales/distributor/distributor_sales_2026-11.csv": {
+   "rows": 2005,
+   "content_sha256": "a699f24702152a45be3f3e64c6735c47c4f7a7ea1767c11597944af8de78c881"
+  },
+  "sales/excel/monthly_export_2026-11.xlsx": {
+   "rows": 920,
+   "content_sha256": "2726d57506ce4a5a4a2214ab4a176828df201dba1f86f546be994e2b40dcb315"
+  },
+  "sales/retail/retail_transactions_2026-11.csv": {
+   "rows": 1642,
+   "content_sha256": "05b0b503bb89bdb3ab11e5a88833489342ab1188dc3042b3c7672c72a306c905"
+  }
+ }
+}

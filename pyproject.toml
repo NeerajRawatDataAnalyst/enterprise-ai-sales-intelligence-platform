@@ -1,0 +1,38 @@
+[project]
+name = "enterprise-ai-sales-intelligence-platform"
+version = "1.0.0"
+description = "Portfolio implementation of an internal AI sales intelligence platform, using synthetic data"
+requires-python = ">=3.12"
+license = "MIT"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q --strict-markers"
+markers = [
+  "integration: several components together, on DuckDB and mocked external services",
+  "live: calls real external services; skipped unless credentials are supplied",
+]
+
+[tool.ruff]
+line-length = 200
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "C4", "SIM", "RUF"]
+ignore = [
+  "E501",   # long prompts, SQL and tool descriptions read better unwrapped
+  "S608",   # SQL is composed from constants; core/sqlguard.py validates it and bandit reviews each site
+  "S105", "S106", "SIM117", "RUF001", "RUF002", "RUF012", "B008", "S104", "UP042",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S311", "S603", "S607", "E731"]
+
+[tool.coverage.run]
+source = ["core", "pipelines", "backend", "agents", "mcp_server", "data_generator"]
+
+[tool.bandit]
+# B608 flags every SQL string built with an f-string. Here only constants are interpolated (column lists, table names); all
+# values are bound parameters, and core/sqlguard.py parses each analytics statement before it runs. See docs/security.md.
+skips = ["B608"]

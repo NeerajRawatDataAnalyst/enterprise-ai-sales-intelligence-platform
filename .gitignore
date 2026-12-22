@@ -1,0 +1,30 @@
+# secrets and local settings
+.env
+.env.*
+!.env.example
+*.tfvars
+!*.tfvars.example
+*credentials*.json
+*-key.json
+
+# generated data: recreate with python -m data_generator.generate
+data/synthetic/*
+!data/synthetic/MANIFEST.json
+var/
+
+# tools
+__pycache__/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+node_modules/
+dist/
+frontend/test-results/
+frontend/playwright-report/
+.terraform/
+*.tfstate*
+.claude/
+.idea/
+.vscode/
