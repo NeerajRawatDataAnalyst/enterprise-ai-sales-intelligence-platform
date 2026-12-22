@@ -38,54 +38,53 @@ A sales portal that turns messy sales files into trusted dashboards, and lets pe
 ```mermaid
 flowchart TB
   subgraph FE["Frontend"]
-    ui["React portal<br/>menu and pages by role"]
-    sso["Google Workspace sign-in"]
+    direction LR
+    ui["React portal"] ~~~ menu["Pages and menu<br/>by role"] ~~~ sso["Google Workspace<br/>sign-in"]
   end
   subgraph BE["API: FastAPI"]
-    auth["Session and<br/>permission checks"] --> svc["Business services"]
+    direction LR
+    auth["Sessions"] ~~~ perm["Permission checks"] ~~~ svc["Business services"]
   end
   subgraph AI["AI layer"]
-    agents["Three agents"] --> tools["Seven read-only<br/>MCP tools"]
+    direction LR
+    agents["Three agents"] ~~~ tools["Read-only<br/>MCP tools"] ~~~ claude["Claude<br/>Anthropic API"]
   end
-  subgraph DL["Governed data access"]
-    repo["Fixed queries, market limits,<br/>margin rules, SQL guard"]
+  subgraph DL["Controlled data access"]
+    direction LR
+    q["Fixed queries"] ~~~ scope["Market limits and<br/>margin rules"] ~~~ guard["SQL guard"]
+  end
+  subgraph WH["Warehouse: star schema and views"]
+    direction LR
+    duck[("DuckDB<br/>local")] ~~~ bq[("BigQuery")]
   end
   subgraph DE["Data engineering"]
-    files["CSV and Excel files"] --> check["Validate"] --> clean["Transform"] --> load["Load"]
+    direction LR
+    files["CSV and Excel"] --> check["Validate"] --> clean["Transform"] --> load["Load"]
   end
-  local[("DuckDB<br/>local warehouse")]
-  subgraph GCP["Google Cloud: written as code, not deployed"]
-    run["Cloud Run"]
-    bq[("BigQuery")]
-    gcs["Cloud Storage"]
-    sec["IAM and Secret Manager"]
-  end
-  claude["Claude<br/>Anthropic API"]
   subgraph OPS["DevOps"]
-    gha["GitHub Actions: checks"]
-    docker["Docker images"]
-    tf["Terraform"]
+    direction LR
+    gha["GitHub Actions<br/>checks"] ~~~ docker["Docker images"] ~~~ tf["Terraform"]
+  end
+  subgraph GCP["Google Cloud"]
+    direction LR
+    run["Cloud Run"] ~~~ gcs["Cloud Storage"] ~~~ iam["IAM"] ~~~ sec["Secret Manager"]
   end
 
-  ui --> auth
-  sso -.-> auth
-  svc --> repo
-  svc --> agents
-  agents -.-> claude
-  tools --> repo
-  repo --> local
-  load --> local
-  repo -.-> bq
-  load -.-> bq
-  gcs -.-> check
-  gha --> docker
-  docker -.-> run
-  tf -.-> GCP
+  FE --> BE
+  BE -->|questions| AI
+  BE -->|dashboards| DL
+  AI --> DL
+  DL --> WH
+  WH ---|filled by| DE
+  DE ~~~ OPS
+  OPS -.->|not deployed yet| GCP
 
   classDef built fill:#e6f4ea,stroke:#1e8e3e,color:#0b3d1a
   classDef planned fill:#fff4e0,stroke:#e08a00,color:#5c3a00,stroke-dasharray:5 4
-  class ui,auth,svc,agents,tools,repo,files,check,clean,load,local,gha,docker built
-  class sso,claude,run,bq,gcs,sec,tf planned
+  classDef layer fill:#8882,stroke:#8888
+  class ui,menu,auth,perm,svc,agents,tools,q,scope,guard,duck,files,check,clean,load,gha,docker built
+  class sso,claude,bq,tf,run,gcs,iam,sec planned
+  class FE,BE,AI,DL,WH,DE,OPS,GCP layer
 ```
 
 **Green, solid:** runs today, locally or in CI. **Orange, dashed:** the code is written and tested with mocks, but has never run against the real service.
