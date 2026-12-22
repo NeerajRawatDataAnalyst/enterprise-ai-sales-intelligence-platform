@@ -12,8 +12,8 @@
 | Offline assistant | Every example question run on real warehouse data | Yes, but it is not AI |
 | BigQuery and Cloud Storage adapters | Requests checked with fake clients | **Mocked** |
 | Terraform | `fmt`, `validate`, plan against a mocked provider | **Mocked** |
-| Workflows and scripts | `actionlint`, `shellcheck`; `verify.sh` run against the local portal | Not run on GitHub or Cloud Run |
-| Container images | Built and tested by CI | **Not built yet** |
+| Workflows and scripts | Checks run on GitHub Actions; `verify.sh` run against the local portal | Checks: yes. Deploy and rollback: **not run** |
+| Container images | Built, started together and browser-tested on GitHub Actions | Yes, on a CI machine. Not on Cloud Run |
 
 ## Run the tests
 

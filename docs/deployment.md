@@ -1,6 +1,6 @@
 # Deployment
 
-**Status:** the Terraform passes `validate` and a plan test against a mocked provider, and the workflows pass `actionlint`. Nothing here has been applied to a real project, and the container images are first built by CI, because the development machine had no Docker. Treat your first deployment as a test.
+**Status:** the Terraform passes `validate` and a plan test against a mocked provider, and CI builds the container images and runs browser tests against them. Nothing here has been applied to a real project, and the deploy and rollback workflows have not run. Treat your first deployment as a test.
 
 You need a Google Cloud project with billing, a Google Workspace domain, an Anthropic API key, and `gcloud`, `terraform` and `docker`. Use a separate project per environment. Commands are for a Bash shell such as Cloud Shell.
 

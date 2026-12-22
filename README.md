@@ -74,7 +74,7 @@ npm --prefix frontend run dev
 
 Open http://localhost:5173 and choose a demo user. Only one process can use the local database, so stop the API before running the pipeline from a terminal, or start it from the portal.
 
-With Docker instead: `docker compose up --build`, then http://localhost:8080. This route is checked by CI and has not been run on the development machine.
+With Docker instead: `docker compose up --build`, then http://localhost:8080. CI builds and tests this route; it has not been run on the development machine.
 
 ### Turn on Claude
 
